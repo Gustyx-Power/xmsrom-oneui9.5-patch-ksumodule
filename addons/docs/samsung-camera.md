@@ -32,6 +32,16 @@ java.lang.NoSuchMethodError: No static method asInterface(Landroid/os/IBinder;)
 signer identity: restoring the stock APK, or a dex-identical rebuild with the stock
 `META-INF/CERT.*`, both run fine.
 
+> **Always reboot after swapping the APK.** `PackageManager` keeps the old signer
+> until the next boot scan. Replacing the module APK and launching the camera in the
+> same session reproduces the exact `NoSuchMethodError` above even when the new APK is
+> Samsung-signed, because the previous (debug-signed) package record is still active.
+> Verify with
+> `dumpsys package com.sec.android.app.camera | grep -E 'hiddenApiEnforcementPolicy|signatures='`:
+> it must show `hiddenApiEnforcementPolicy=0` and the Samsung digest
+> (`34DF0E7A...`), not the debug digest (`52674CDB...`). If it still shows the debug
+> digest, the APK was not rescanned — reboot again.
+
 The ROM does not verify the v2/v3 digests, so the working recipe is:
 
 1. keep the original `APK Signing Block` and `META-INF/CERT.*` byte-for-byte,
@@ -86,17 +96,23 @@ su -c "mount --bind /data/adb/modules/xmsrom_oneui95_addons/system/cameradata/ca
 
 | dex | smali | patch | reason |
 | :--- | :--- | :--- | :--- |
+| `classes.dex` | `androidx/work/impl/c.smali` (line ~1468) | replace `if-eqz v3, :cond_1d` with `goto :goto_14` | allow picture sizes the HAL accepts but the ported vendor whitelist (`samsung.android.scaler.availableFullPictureStreamConfigurations`) misses, bypassing `picture size is not supported` |
+| `classes2.dex` | `cb/l2.smali` (`RESOLUTION_4624_3472`) | added enum entry `RESOLUTION_4624_3472` (id `309`, 4624×3472, 4:3) | required enum entry for 16 MP resolution resolution-id mapping |
+| `classes2.dex` | `com/samsung/android/camera/core2/maker/h1.smali` | mapped key `W` (`availableFullPictureStreamConfigurations`) to fallback `SCALER_STREAM_CONFIGURATION_MAP` check | core2 scaler capability check uses HAL standard stream config when vendor key `W` is null |
+| `classes2.dex` | `com/samsung/android/camera/core2/maker/MakerBase.smali` | NOP `lambda$checkAvailableDeviceConfiguration$7` and `$8` (`return-void`) | core2 `firstPicCbImgSize` / `secondPicCbImgSize` capability checks bypassed; HAL supports 4624×3472 but missing Samsung vendor tags caused `firstPicCbImgSize(4624x3472) is not available` and engine SHUTDOWN |
 | `classes5.dex` | `fg/y.smali` | null-guard before using the `Landroid/util/Range;` field when the shutter is pressed in PRO | PRO shutter crashed with `NullPointerException` on `m:Landroid/util/Range;` |
 | `classes2.dex` | `ue/j.smali` `S(Lcb/h0;Lcb/d0;)V` | `if-eqz p2, :skip_null_listener` in front of the listener notification | entering **VIDEO PRO** from the More panel crashed on `cb.d0.c0(IILcb/h0;)` because `yf.p0.D` (the pro audio-control presenter) is only created when `SUPPORT_PRO_VIDEO_AUDIO_INPUT_CONTROL` is on |
 | `classes2.dex` | `yf/p0.smali` `m1()` | `if-eqz p0, :skip_audio_panel_stop` before `zf/c.stop()` | leaving **VIDEO PRO** crashed with `Attempt to invoke virtual method 'void zf.c.stop()' on a null object reference` |
 | `classes5.dex` | `yf/m0.smali` (lambda) | `if-eqz p0, :skip_audio_panel_update` before `zf/c.l()` | same null presenter, reached from the audio-input-type callback |
-| `classes4.dex` | `NodeChainConfiguration.isWatermarkNodeChainRequired()` | the two `if-eqz` returns replaced by `nop`, so the method always returns `true` | on this port the core2 processing chain never gets `NODE_CHAIN_KEY_WATERMARK`, so an enabled "Tanda air" is silently dropped on save (see section 8) |
-| `classes2.dex` | `ProcessingPhotoMakerBase` (`...takePicture...`) | `if-eqz v0, :cond_1` in front of the `mWatermarkConfig` check replaced by `nop`, so `ExtraBundle.h0` (`watermark.data.watermarkConfig`) is attached whenever the maker has a config, even if `MakerPrivateKey.H` reads false | second half of the same attempt: without the bundle entry the watermark node has nothing to draw |
+| `classes4.dex` | `NodeChainConfiguration.isWatermarkNodeChainRequired()` | conditionals replaced by `nop` and `return v3` by `return p0`, so the method returns true iff `ExtraBundle.h0` (the watermark config JSON) is present in the request | the core2 SINGLE_PROCESS chain only composes the watermark node when a config actually travels with the capture request |
+| `classes2.dex` | `ProcessingPhotoMakerBase` (`initializeSequence`) | `if-eqz` in front of the `mWatermarkConfig` check replaced by `nop`, so `ExtraBundle.h0` is attached whenever the maker has a config, even if `MakerPrivateKey.H` reads false | without the bundle entry the watermark node has nothing to draw |
+| `classes2.dex` | `AutoPhotoMaker.takePicture` | reads `CaptureExtraInfo.a` (watermark JSON, grabbed before p2 is clobbered by the `->b:I` read); when non-null it sets `mWatermarkConfig` and forces `takeSingleProcessingPicture(DynamicShotInfo)` instead of the FIRST_COMP/JPEG-direct path; fallback to `isSingleProcessingPictureCondition` kept | a standard 16 MP capture goes FIRST_COMP (no node chain at all), so the overlay could never be painted unless the capture is routed through the processing pipeline |
+| `classes2.dex` | `SppNodeController.configureNodeChain` | `NODE_CHAIN_KEY_WATERMARK` `configureNodeChain` call inserted between BEAUTY and ENCODER | the SINGLE_PROCESS chain key list had no watermark entry, so even with a composed chain the `WatermarkNode` was left `activate false` and the YUV pass was skipped |
 
-`classes.dex` and `classes3.dex` stay byte-identical to the firmware APK; `classes2.dex`
-grows by 8 bytes plus 4 more for the watermark guard, `classes5.dex` by 8 bytes (the four crash
-guards) and `classes4.dex` shrinks by 4 bytes (two 1-code-unit `nop`s replacing two 2-code-unit
-`if-eqz`).
+`classes2.dex` grows (three crash-guard lines + AutoPhotoMaker redirect + SppNodeController
+watermark key), `classes4.dex` shrinks by 4 bytes (two 1-code-unit `nop`s replacing two
+2-code-unit `if-eqz`; the final `return v3` became `return p0` so the gate now follows
+`ExtraBundle.h0` presence instead of being unconditionally true).
 
 ## 6. `system/cameradata/camera-feature.xml`
 
@@ -112,7 +128,7 @@ The picture matrix is tuned once (firmware value in brackets):
 | key | module | firmware |
 | :--- | :--- | :--- |
 | `BACK_CAMERA_PICTURE_DEFAULT_RESOLUTION` | `3840x2160` | `1920x1440` |
-| `BACK_CAMERA_RESOLUTION_4BY3_LARGE` | `1920x1440` | `1920x1440` |
+| `BACK_CAMERA_RESOLUTION_4BY3_LARGE` | `4624x3472` | `1920x1440` |
 | `BACK_CAMERA_RESOLUTION_16BY9_LARGE` | `3840x2160` | `1920x1440` |
 | `BACK_CAMERA_RESOLUTION_1BY1_LARGE` | `3472x3472` | `3472x3472` |
 | `BACK_CAMERA_RESOLUTION_FULL_RATIO` | `2400x1080` | `2400x1080` |
