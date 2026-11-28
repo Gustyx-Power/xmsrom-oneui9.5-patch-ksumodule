@@ -116,6 +116,10 @@ user=oem_5503 domain=felica_app type=app_data_file levelFrom=user
 user=oem_5504 domain=felica_app type=app_data_file
 user=vendor_felicalock domain=felica_app type=app_data_file levelFrom=user
 user=network_stack seinfo=platform domain=network_stack type=radio_data_file
+# This port's privileged Tethering package runs under an app UID instead of the
+# dedicated network_stack UID. Keep this exact trusted system package in the
+# network_stack domain so it can use netd's intended binder interface.
+user=_app seinfo=default isPrivApp=true name=com.android.networkstack.tethering domain=network_stack type=radio_data_file levelFrom=user
 user=oem_5018 minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user
 user=oem_5018 seinfo=platform domain=platform_app_36 type=app_data_file levelFrom=user
 user=vendor_networkdiagnostic minTargetSdkVersion=37 seinfo=platform domain=platform_app type=app_data_file levelFrom=user

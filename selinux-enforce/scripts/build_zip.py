@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Normalize module scripts to LF and package xmsrom-selinux-enforce-v1.0.0.zip."""
+"""Normalize module scripts to LF and package xmsrom-selinux-enforce-v1.0.2.zip."""
 
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD_DIR = ROOT / "module"
-OUT_ZIP = ROOT / "dist" / "xmsrom-selinux-enforce-v1.0.0.zip"
+OUT_ZIP = ROOT / "dist" / "xmsrom-selinux-enforce-v1.0.2.zip"
 TEXT_NAMES = {"module.prop", "sepolicy.rule", "system_ext_seapp_contexts", "skip_mount"}
 
 
