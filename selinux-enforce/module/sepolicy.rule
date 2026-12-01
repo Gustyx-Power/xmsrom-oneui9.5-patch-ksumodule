@@ -76,10 +76,6 @@ allow gmscore_app system_data_file file open
 allow hal_audio_default default_prop file getattr
 allow hal_audio_default default_prop file open
 allow hal_audio_default default_prop file read
-allow hal_camera graphics_device dir getattr
-allow hal_camera graphics_device dir open
-allow hal_camera graphics_device dir read
-allow hal_camera graphics_device dir search
 allow hal_camera_default aac_drc_prop file getattr
 allow hal_camera_default aac_drc_prop file map
 allow hal_camera_default aac_drc_prop file open
@@ -735,3 +731,28 @@ allowxperm system_server system_data_file file ioctl 0xf500-0xf5ff
 allowxperm untrusted_app app_data_file file ioctl 0xf500-0xf5ff
 allowxperm untrusted_app_34 app_data_file file ioctl 0xf500-0xf5ff
 allowxperm vold system_data_root_file dir ioctl 0xf500-0xf5ff
+
+# XMSROM hotspot property compatibility on this vendor port.
+allow system_server default_prop property_service set
+
+# Native Game Booster telemetry launched by xmsrom_gamebooster init service.
+allow sec_system_init_shell system_file file execute_no_trans
+allow sec_system_init_shell servicemanager binder { call transfer }
+allow sec_system_init_shell system_server binder transfer
+allow system_server sec_system_init_shell binder { call transfer }
+allow system_server sec_system_init_shell fd use
+allow system_server sec_system_init_shell fifo_file { read write getattr }
+allow sec_system_init_shell { settings_service activity_service window_service gamemanager_service } service_manager find
+allow sec_system_init_shell appdomain dir { search getattr }
+allow sec_system_init_shell appdomain file { read open getattr }
+typeattribute sec_system_init_shell mlstrustedsubject
+allow sec_system_init_shell sec_system_init_shell bpf { map_create map_read map_write prog_load prog_run }
+allow sec_system_init_shell sec_system_init_shell capability2 { bpf perfmon }
+allow sec_system_init_shell sec_system_init_shell perf_event { open read write tracepoint kernel }
+allow sec_system_init_shell sec_system_init_shell capability { sys_ptrace sys_admin sys_resource }
+allow sec_system_init_shell untrusted_app_all process ptrace
+allow sec_system_init_shell sysfs_uprobe dir { search getattr }
+allow sec_system_init_shell sysfs_uprobe file { getattr open read }
+allow sec_system_init_shell proc_stat file { getattr open read }
+allow sec_system_init_shell vendor_sysfs_kgsl dir search
+allow sec_system_init_shell vendor_sysfs_kgsl file { getattr open read }
