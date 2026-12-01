@@ -83,7 +83,13 @@ magic_mount_dir() {
   for entry in "$mirror"/* "$mirror"/.[!.]* "$mirror"/..?*; do
     [ -e "$entry" ] || [ -L "$entry" ] || continue
     name="${entry##*/}"
-    [ -e "$mod_src/$name" ] && continue
+    if [ -e "$mod_src/$name" ]; then
+      if [ "$rel" = "system/priv-app" ] && [ "$name" = "GameTools_Dream" ] && [ -f "$entry/GameTools_Dream.apk" ]; then
+        log "keeping built-in GameTools_Dream over add-on copy"
+      else
+        continue
+      fi
+    fi
 
     if [ -L "$entry" ]; then
       cp -a "$entry" "$target/$name"
@@ -113,6 +119,10 @@ magic_mount_dir() {
   for mod_entry in "$mod_src"/*; do
     [ -e "$mod_entry" ] || continue
     name="${mod_entry##*/}"
+    if [ "$rel" = "system/priv-app" ] && [ "$name" = "GameTools_Dream" ] && [ -f "$mirror/$name/GameTools_Dream.apk" ]; then
+      log "skipping add-on GameTools_Dream; integrated system copy takes precedence"
+      continue
+    fi
     chmod -R 0755 "$mod_entry" 2>/dev/null
     find "$mod_entry" -type f -exec chmod 0644 {} + 2>/dev/null
     chcon -R u:object_r:system_file:s0 "$mod_entry" 2>/dev/null
