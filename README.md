@@ -13,6 +13,16 @@ Repository for KernelSU Next modules targeting the XMSROM OneUI 9.5 port on POCO
 | `qs-perf/` | `xmsrom_qs_perf` | Quick Settings 120Hz smoothness (`1000ms` idle timer, Planner/Kawase2 props + `SystemUI` QS layout/log/blur & EdgeLighting Choreographer leak fixes + prebuilt `oat` mount) | [qs-perf/README.md](qs-perf/README.md) |
 | `thermal-fix/` | `xmsrom_thermal_fix` | Daily thermal fix (masks `/system/priv-app/DigitalKey` cleanly at boot to stop GMS `dck_stub` respawn loop) | [thermal-fix/README.md](thermal-fix/README.md) |
 
+## Framework policy and cross-ROM porting
+
+[`app-launch-policy/`](app-launch-policy/README.md) contains a transparent,
+exact-package activity launch restriction for `gr.nikolasspyr.integritycheck`.
+Its [porting guide](app-launch-policy/PORTING.md) is intended for AOSP-based and
+OEM ROM maintainers. The supplied binary patcher is a tested Samsung/XMSROM
+reference with a pinned input hash; each other ROM needs its own implementation
+and validation. The policy was integrated into the tested ROM's system image
+without a runtime module. No universal flashable JAR is provided.
+
 ## Quick Build
 
 ```bash

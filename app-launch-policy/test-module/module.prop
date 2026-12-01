@@ -1,0 +1,6 @@
+id=xmsrom_app_launch_policy_test
+name=XMSROM App Launch Policy (Test)
+version=0.1.0
+versionCode=1
+author=XMSROM
+description=Transparent launch restriction for gr.nikolasspyr.integritycheck; recoverable framework test overlay.

@@ -1,0 +1,17 @@
+{
+  "base_sha256": "a53829c8bb9b865b2c73d318edd6ca40c32d9e606d314624e312b972e1351acb",
+  "output_sha256": "d1f7631240697e43471d43a7837202bd0393ae6330d7e25b7893844850f078ab",
+  "changed_jar_entries": [
+    "classes2.dex"
+  ],
+  "preserved_class_count": 9957,
+  "changed_classes": [
+    "com/android/server/wm/ActivityStarter.smali",
+    "com/android/server/wm/ActivityTaskManagerService.smali",
+    "com/android/server/wm/ActivityTaskSupervisor.smali"
+  ],
+  "untouched_original_methods_verified": true,
+  "blocked_package": "gr.nikolasspyr.integritycheck",
+  "toast": "Aplikasi ini diblokir oleh kebijakan XMSROM.",
+  "runtime_tested": false
+}

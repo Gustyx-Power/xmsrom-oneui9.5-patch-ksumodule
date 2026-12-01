@@ -1,0 +1,24 @@
+__pycache__/
+*.building
+*.jar
+*.dex
+*.oat
+*.odex
+*.vdex
+*.art
+*.img
+*.png
+*.zip
+*.tar
+*.tar.xz
+toolchain/target/
+toolchain/classpath.txt
+
+# Keep the complete private device audit locally. Publish curated evidence only.
+verification/*
+!verification/README.md
+!verification/2026-12-01/
+verification/2026-12-01/*
+!verification/2026-12-01/PUBLIC-VERIFICATION.md
+!verification/2026-12-01/public-summary.json
+!verification/2026-12-01/build-report.json
