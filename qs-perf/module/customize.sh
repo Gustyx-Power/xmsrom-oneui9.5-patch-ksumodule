@@ -3,7 +3,7 @@ SKIPUNZIP=0
 STATE_DIR="/data/adb/xmsrom_qs_perf"
 
 ui_print "*********************************************"
-ui_print "   XMSROM QS Smoothness Tuning v2.1.0 (KSU)  "
+ui_print "   XMSROM QS Smoothness Tuning v2.2.0 (KSU)  "
 ui_print "   Maintainer: GustyxPower                   "
 ui_print "*********************************************"
 

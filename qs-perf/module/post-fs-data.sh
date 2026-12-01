@@ -35,7 +35,9 @@ sync
 "$RP" -n debug.renderengine.kawase2_off_critical_path true
 "$RP" -n debug.sf.set_idle_timer_ms 1000
 "$RP" -n ro.surface_flinger.use_content_detection_for_refresh_rate false
-log "applied Phase 1 SF props cleanly"
+# Use Skia OpenGL HWUI to prevent TextureView/SurfaceTexture YV12 corruption on Adreno A13 Vulkan blobs.
+"$RP" -n debug.hwui.renderer skiagl
+log "applied Phase 1 SF & HWUI SkiaGL props cleanly"
 
 if [ -s "$PATCHED_APK" ]; then
   CUR_MODE="$(cat "$MODE_FILE" 2>/dev/null || echo stock)"
