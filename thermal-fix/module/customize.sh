@@ -15,4 +15,6 @@ set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
 
 ui_print "- Masks /system/priv-app/DigitalKey via ro tmpfs at boot"
-ui_print "- Reboot required for DigitalKey mask to take effect"
+ui_print "- Restores NORMAL thermal profile (sconfig=0) after boot"
+ui_print "- Disables ISehRealTimeToken, Dolphin, qccsyshal, and perfmond loops"
+ui_print "- Reboot required for fixes to take full effect"

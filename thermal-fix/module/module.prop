@@ -1,6 +1,6 @@
 id=xmsrom_thermal_fix
 name=XMSROM Daily Thermal Fix
-version=v1.0.0
-versionCode=100
+version=v1.1.0
+versionCode=110
 author=GustyxPower
-description=Prevents GMS dck_stub 2-3s restart loop by masking DigitalKey (com.samsung.android.dkey) cleanly at boot
+description=Fixes idle/daily heating: restores thermal NORMAL mode (sconfig=0), stops ISehRealTimeToken/Dolphin/qccsyshal/perfmond loops, and masks DigitalKey (com.samsung.android.dkey)

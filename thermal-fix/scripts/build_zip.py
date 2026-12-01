@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD_DIR = ROOT / "module"
-OUT_ZIP = ROOT / "dist" / "xmsrom-thermal-fix-v1.0.0.zip"
+OUT_ZIP = ROOT / "dist" / "xmsrom-thermal-fix-v1.1.0.zip"
 TEXT_NAMES = {"module.prop", "skip_mount"}
 
 
