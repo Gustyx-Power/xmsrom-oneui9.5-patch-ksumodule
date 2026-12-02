@@ -24,6 +24,13 @@ if [ -d "$OLD_MOD/system" ]; then
   done
 fi
 
+# The guarded audio payload must stay outside automatic system mount trees.
+if [ -d "$OLD_MOD/payloads/charging-audio" ]; then
+  ui_print "- Preserving the optional charging audio payload..."
+  mkdir -p "$MODPATH/payloads"
+  cp -af "$OLD_MOD/payloads/charging-audio" "$MODPATH/payloads/" || abort "Unable to preserve charging audio payload"
+fi
+
 # Detect mount strategy for user visibility
 if [ -e /dev/nomount ] || [ -e /proc/nomount ] || [ -d /sys/fs/nomount ] || grep -qi 'nomount' /proc/kallsyms 2>/dev/null; then
   ui_print "- Kernel NoMount detected: VFS path redirect ready"

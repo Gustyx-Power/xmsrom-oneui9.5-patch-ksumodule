@@ -12,6 +12,11 @@ log() {
   printf '%s %s\n' "$(date '+%H:%M:%S' 2>/dev/null || echo 'boot')" "$1" >> "$LOG_FILE"
 }
 
+# The optional audio pack binds only its audited SystemUI APK, with its own guard.
+if [ -f "$MODDIR/scripts/charging_audio.sh" ]; then
+  sh "$MODDIR/scripts/charging_audio.sh" post-fs-data "$MODDIR"
+fi
+
 [ -d "$MODDIR/system" ] || exit 0
 if [ -z "$(find "$MODDIR/system" -mindepth 2 2>/dev/null | head -n 1)" ]; then
   log "no packs staged under $MODDIR/system; skipping mount"

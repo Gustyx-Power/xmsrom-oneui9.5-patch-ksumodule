@@ -1,0 +1,28 @@
+{
+  "status": "prepared; ART execution pending device reconnection",
+  "runtime_tested": false,
+  "source_helper_sha256": "7e3387a80d3fbda9d840cf2ccab7f88047f92c070530a7c1ccb339bb030ab11f",
+  "harness_source_sha256": "860b3a7dac42d42cfa369ce5a6eabf3f335a5b8cec937a7bf81fd428d5881d81",
+  "case_count": 21,
+  "build_commands": [
+    {
+      "tool": "java",
+      "exit": 0,
+      "log": "01-smali.log"
+    },
+    {
+      "tool": "javac",
+      "exit": 0,
+      "log": "02-javac.log"
+    },
+    {
+      "tool": "d8",
+      "exit": 0,
+      "log": "03-d8.log"
+    }
+  ],
+  "mutant_prepared": true,
+  "mutant_expected_failure": "maximum 2: expected 2, got 1",
+  "real_camera_queries": 0,
+  "torch_writes": 0
+}

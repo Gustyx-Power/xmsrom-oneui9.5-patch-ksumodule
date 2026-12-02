@@ -2,6 +2,9 @@
 MODDIR="${0%/*}"
 STATE_DIR="/data/adb/xmsrom_addons"
 mkdir -p "$STATE_DIR"
+if [ -f "$MODDIR/scripts/charging_audio.sh" ]; then
+  sh "$MODDIR/scripts/charging_audio.sh" service "$MODDIR" >/dev/null 2>&1 &
+fi
 rm -f "$STATE_DIR/reboot_pending"
 # Clear any stale download job left from an interrupted pre-reboot session
 if [ -f "$STATE_DIR/job.pid" ]; then

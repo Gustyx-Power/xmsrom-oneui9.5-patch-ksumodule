@@ -1,0 +1,55 @@
+{
+  "input_sha256": "5fd32e6436aa26af5f4f455cd7d7d4047b4653349fc33c41b1679f4bf1ba896f",
+  "input_classes3_sha256": "3abdb43795ce98f61da54c85556e9b3384b7e731914761796fd01b99ad7ca5fb",
+  "output_sha256": "bea3b030640f0290ed35bb60473e9d0461276469db6b3df3ed9a7c94e165bc81",
+  "output_classes3_sha256": "42d8f60279a584078a2ee1e9ccd652c50b7d0144da05525b71cd502cfdcb2360",
+  "changed_apk_entries": [
+    "classes3.dex"
+  ],
+  "class_inventory_count": 16168,
+  "preserved_class_count": 16168,
+  "changed_classes": [
+    "com/android/systemui/samsung/quicksetting/data/repository/SecFlashlightRepositoryImpl.smali",
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailContentKt.smali",
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailViewModel$setStrength$1.smali"
+  ],
+  "modified_methods": {
+    "com/android/systemui/samsung/quicksetting/data/repository/SecFlashlightRepositoryImpl.smali": [
+      "public final setEnabled(Z)Lkotlin/Unit;"
+    ],
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailContentKt.smali": [
+      "public static final FlashlightDetailContent(Lcom/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailViewModel;Landroidx/compose/runtime/Composer;I)V"
+    ],
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailViewModel$setStrength$1.smali": [
+      "public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;"
+    ]
+  },
+  "added_methods": {
+    "com/android/systemui/samsung/quicksetting/data/repository/SecFlashlightRepositoryImpl.smali": [
+      "public final isXmsromTorchStrengthSupported()Z",
+      "public static clampXmsromTorchStrength(II)I",
+      "public static getXmsromTorchStrengthMaximum(Landroid/hardware/camera2/CameraManager;Ljava/lang/String;)I",
+      "public static setXmsromTorchModeSafely(Landroid/hardware/camera2/CameraManager;Ljava/lang/String;ZI)V",
+      "public static setXmsromTorchStrengthSafely(Landroid/hardware/camera2/CameraManager;Ljava/lang/String;I)Z"
+    ],
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailContentKt.smali": [],
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailViewModel$setStrength$1.smali": []
+  },
+  "added_fields": {
+    "com/android/systemui/samsung/quicksetting/data/repository/SecFlashlightRepositoryImpl.smali": [],
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailContentKt.smali": [],
+    "com/android/systemui/samsung/quicksetting/ui/details/flashlight/FlashlightDetailViewModel$setStrength$1.smali": []
+  },
+  "preserved_audio": true,
+  "preserved_nowbar": true,
+  "preserved_classpaths": [
+    "com/android/systemui/power/feature/charginganimation/ChargingAnimationController$start$3.smali",
+    "com/android/systemui/power/sound/ChargingSound.smali",
+    "com/android/systemui/power/utils/ChargerAnimationUtils.smali",
+    "com/android/systemui/power/view/ChargerCoverNowBarView.smali",
+    "com/android/systemui/power/view/ChargerNowBarView.smali"
+  ],
+  "original_signing_block_sha256": "38882c95191418153cba7299e9577fc44dec6108bd26e66587f5b5891f229ac0",
+  "signature_note": "Original signer metadata retained; modified content is NOT freshly signed",
+  "runtime_tested": false
+}

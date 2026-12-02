@@ -192,6 +192,44 @@ unpack_verified_archive() {
   # Record leaf paths relative to $MODDIR (e.g., system/priv-app/Bixby)
   list_tmp="$INST_DIR/${id}.list.tmp"
   : > "$list_tmp"
+  if [ "$id" = "charging-audio" ]; then
+    # Keep this payload outside system/: automatic mount engines must not
+    # bypass the audio-specific baseline checks and recovery guard.
+    audio_src="$stage/system/system_ext/priv-app/SystemUI"
+    audio_dst="$MODDIR/payloads/charging-audio"
+    audio_hash="$audio_src/.xmsrom-charging-audio.sha256"
+    if [ ! -s "$audio_src/SystemUI.apk" ] || [ ! -s "$audio_hash" ] ||
+       [ -L "$audio_src/SystemUI.apk" ] || [ -L "$audio_hash" ]; then
+      write_job "error" "$id" 0 0 "$expected_bytes" "Missing regular audio APK or hash"
+      rm -rf "$stage" "$archive" "$list_tmp"
+      return 1
+    fi
+    audio_sha="$(cat "$audio_hash" 2>/dev/null)"
+    if ! printf '%s' "$audio_sha" | grep -Eq '^[a-fA-F0-9]{64}$' ||
+       [ "$(sha256sum "$audio_src/SystemUI.apk" | awk '{print $1}')" != "$(printf '%s' "$audio_sha" | tr 'A-F' 'a-f')" ]; then
+      write_job "error" "$id" 0 0 "$expected_bytes" "Audio payload checksum mismatch"
+      rm -rf "$stage" "$archive" "$list_tmp"
+      return 1
+    fi
+    mkdir -p "$audio_dst"
+    if ! cp -f "$audio_src/SystemUI.apk" "$audio_dst/.SystemUI.apk.install" ||
+       ! cp -f "$audio_hash" "$audio_dst/.sha256.install"; then
+      write_job "error" "$id" 0 0 "$expected_bytes" "Failed copying guarded audio payload"
+      rm -rf "$stage" "$archive" "$list_tmp" "$audio_dst/.SystemUI.apk.install" "$audio_dst/.sha256.install"
+      return 1
+    fi
+    chmod 0755 "$audio_dst" 2>/dev/null
+    chmod 0644 "$audio_dst/.SystemUI.apk.install" "$audio_dst/.sha256.install" 2>/dev/null
+    chcon -R u:object_r:system_file:s0 "$audio_dst" 2>/dev/null
+    # Rename rather than truncate an APK that a running SystemUI may map.
+    if ! mv -f "$audio_dst/.SystemUI.apk.install" "$audio_dst/SystemUI.apk" ||
+       ! mv -f "$audio_dst/.sha256.install" "$audio_dst/.xmsrom-charging-audio.sha256"; then
+      write_job "error" "$id" 0 0 "$expected_bytes" "Failed publishing guarded audio payload"
+      rm -rf "$stage" "$archive" "$list_tmp" "$audio_dst/.SystemUI.apk.install" "$audio_dst/.sha256.install"
+      return 1
+    fi
+    printf '%s\n' 'payloads/charging-audio' > "$list_tmp"
+  else
   for sub in priv-app app etc/permissions etc/sysconfig etc/preferred-apps framework; do
     [ -d "$stage/system/$sub" ] || continue
     for entry in "$stage/system/$sub"/*; do
@@ -216,6 +254,7 @@ unpack_verified_archive() {
     rm -rf "$stage" "$archive" "$list_tmp"
     return 1
   }
+  fi
 
   mv -f "$list_tmp" "$INST_DIR/${id}.list"
   touch "$STATE_DIR/reboot_pending"
@@ -319,10 +358,21 @@ cmd_remove() {
         case "$rel" in *..*) continue ;; esac
         rm -rf "$MODDIR/$rel"
         ;;
+      payloads/charging-audio)
+        if [ "$id" = "charging-audio" ]; then
+          if ! rm -rf "$MODDIR/$rel" || [ -e "$MODDIR/$rel" ] || [ -L "$MODDIR/$rel" ]; then
+            echo "could not remove audio payload; manifest and recovery state retained" >&2
+            return 1
+          fi
+        fi
+        ;;
     esac
   done < "$list_file"
 
   rm -f "$list_file"
+  if [ "$id" = "charging-audio" ]; then
+    rm -rf "$STATE_DIR/charging-audio"
+  fi
   touch "$STATE_DIR/reboot_pending"
   echo "removed"
 }

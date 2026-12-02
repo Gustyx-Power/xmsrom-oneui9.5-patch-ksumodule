@@ -368,6 +368,27 @@
       "targets": [
         "priv-app/SamsungCamera"
       ]
+    },
+    {
+      "id": "charging-audio",
+      "name": "Suara & Petir Pengisian AC",
+      "name_en": "AC Charging Sound & Icon",
+      "category": "Audio",
+      "category_en": "Audio",
+      "badge": "Opsional",
+      "badge_en": "Optional",
+      "description": "AC memakai suara charging Fast dan ikon dua petir Now Bar, berapa pun dayanya; USB memakai suara biasa dan satu petir.",
+      "description_en": "AC uses the Fast charging tone and double-bolt Now Bar icon at any power; USB uses the ordinary tone and single bolt.",
+      "note": "Hanya untuk baseline SystemUI XMSROM yang diaudit. Ikon bersifat kosmetik: klasifikasi charging, arus, tegangan, daya, teks, animasi, pola getar, dan pengaturan suara tetap. Panel detail senter kini aman: tombol on/off dan tombol utama tetap bekerja, sedangkan pengatur kecerahan dinonaktifkan bila perangkat hanya melaporkan satu tingkat kecerahan. Reboot setelah pemasangan atau penghapusan.",
+      "note_en": "Only for the audited XMSROM SystemUI baseline. The icon is cosmetic: charging classification, current, voltage, power, text, animations, vibration and sound settings stay unchanged. The flashlight detail panel is now safe: its on/off toggle and the main tile still work, while the brightness slider is disabled when the device reports only one brightness level. Reboot after installation or removal.",
+      "archive": "charging-audio.tar.xz",
+      "archive_bytes": 29523740,
+      "unpacked_mb": 87.9,
+      "sha256": "bdae6924d5da03026051cc42b9892f483547eed32a80462ea16cff47533ce7d1",
+      "targets": [
+        "system_ext/priv-app/SystemUI/SystemUI.apk",
+        "system_ext/priv-app/SystemUI/.xmsrom-charging-audio.sha256"
+      ]
     }
   ]
 }

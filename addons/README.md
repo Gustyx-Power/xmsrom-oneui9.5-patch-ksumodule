@@ -41,6 +41,7 @@ A lightweight, **One UI-styled KernelSU Next WebUI** module for adding Samsung O
 | `lmc-cam` | LMC8.4 Camera (`org.codeaurora.snapcam`) | ~274 MB | Systemized GCam + `lib/arm64` native libs |
 | `bixby-wakeup` | Bixby Voice Wakeup (`Hi Bixby`) | ~100 MB | Experimental on POCO F5 `taro` audio HAL |
 | `samsung-camera` | Samsung Camera One UI 9.5 (patched `17.5.00.69`) | ~78 MB | Rear/front photo & video, Night, Pro, Video Pro; PANORAMA/FOOD off; reboot required |
+| `charging-audio` | AC Charging Sound & Icon | ~88 MB | AC uses the Fast tone and double-bolt Now Bar icon; USB uses the ordinary tone and single bolt. Includes the flashlight detail-panel compatibility fix; exact SystemUI baseline and guarded boot. See [charging audio](../charging-audio/README.md). |
 
 ### Maintainer Build & Release Commands
 
