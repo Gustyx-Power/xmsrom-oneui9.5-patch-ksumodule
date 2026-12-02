@@ -17,6 +17,22 @@ python selinux-enforce/scripts/build_zip.py
 ```
 Hasil paket tersimpan di `selinux-enforce/dist/xmsrom-selinux-enforce-v1.0.4.zip`.
 
+## Pembaruan hotspot v1.0.5-hotspot1
+
+Untuk paket hotspot yang diuji pada 3 Desember 2026, gunakan
+[alur build hotspot-compat](hotspot-compat/README.md). Builder terpisah tersebut
+menghasilkan `xmsrom-selinux-enforce-v1.0.5-hotspot1.zip`, mempertahankan policy
+dan aset modul lama, serta menambahkan fallback SSID Samsung saat metadata MAC
+tidak tersedia dengan guard boot tersendiri. Perintah build v1.0.4 di atas tidak
+memuat perubahan JAR ini.
+
+Pengguna mengonfirmasi hotspot berfungsi dan 5 GHz berhasil. Pemeriksaan setelah
+reboot membuktikan JAR patch aktif, `BOOT_OK`, SELinux Enforcing, dan satu klien
+terhubung pada 5765 MHz. **6 GHz belum diuji.** Paket ini khusus baseline native
+yang hash-nya cocok; fix dilewati jika ada overlay semwifi seperti Quick Share /
+Smart View. Rincian dan batas bukti ada di
+[verifikasi 3 Desember](verification/2026-12-03/VERIFICATION.md).
+
 ## Catatan kompatibilitas dan batas keamanan v1.0.4
 
 - Pada port vendor perangkat uji, `vendor.wifiap.pmf` tidak memiliki label properti spesifik dan jatuh ke `default_prop`. Framework hotspot gagal saat menulis properti ini dalam enforcing. Modul menyediakan kompatibilitas `system_server -> default_prop:property_service set`. Aturan ini mencakup properti berlabel default lain, sehingga perbaikan ROM yang lebih sempit adalah menambahkan label properti khusus sejak inisialisasi property service dan mengganti aturan tersebut. Bind-mount `property_contexts` saat post-fs-data saja tidak mengganti informasi properti yang sudah dimuat init.
